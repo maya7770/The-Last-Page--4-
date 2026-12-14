@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Last Page</title>
+  <meta name="claude:search" content="An interactive mystery story where the reader makes choices that change the plot. A mysterious book in an abandoned library writes the reader's decisions before they make them. It has clue collecting, a score, chapters, several endings and a secret ending. Dark navy and gold design like an illustrated mystery novel; a choose your own adventure game.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Homemade+Apple&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== 1. OPENING SCREEN ===== -->
+  <section id="opening" class="screen active" aria-labelledby="opening-title">
+    <div class="rain" aria-hidden="true"></div>
+    <div class="opening-inner">
+      <p class="opening-kicker">An interactive mystery in three chapters</p>
+      <h1 id="opening-title">The Last Page</h1>
+      <p class="opening-line">The final pages of the book are blank.<br>Until you start to read.</p>
+      <div class="opening-buttons">
+        <button id="btn-new" class="btn btn-gold">Begin the story</button>
+        <button id="btn-continue" class="btn btn-ghost" hidden>Continue reading</button>
+      </div>
+      <p class="opening-note">Your choices change the story. Collect clues, think carefully, and find out who is writing the last page.</p>
+    </div>
+  </section>
+
+  <!-- ===== 2. GAME SCREEN ===== -->
+  <section id="game" class="screen" aria-label="Story">
+    <header class="topbar">
+      <div class="topbar-title">
+        <span class="mark">The Last Page</span>
+        <span id="chapter-label" class="chapter-label">Chapter I</span>
+      </div>
+      <div class="progress" aria-label="Story progress">
+        <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+        <span id="progress-text" class="progress-text">0%</span>
+      </div>
+      <nav class="toolbar" aria-label="Game controls">
+        <button id="btn-journal" class="tool">Journal <span id="clue-count" class="badge">0</span></button>
+        <button id="btn-chapters" class="tool">Chapters</button>
+        <button id="btn-sound" class="tool" aria-pressed="false">Sound: off</button>
+        <button id="btn-save" class="tool">Save</button>
+        <button id="btn-restart" class="tool">Restart</button>
+      </nav>
+    </header>
+
+    <main class="stage">
+      <article id="story-card" class="story-card">
+        <figure id="scene-art" class="scene-art" aria-hidden="true"></figure>
+        <div class="story-body">
+          <p id="scene-chapter" class="scene-chapter"></p>
+          <h2 id="scene-title" class="scene-title"></h2>
+          <div id="story-text" class="story-text"></div>
+          <button id="btn-skip" class="skip">Show all text</button>
+          <div id="choices" class="choices" aria-live="polite"></div>
+        </div>
+      </article>
+    </main>
+  </section>
+
+  <!-- ===== 3. RESULTS SCREEN ===== -->
+  <section id="results" class="screen" aria-labelledby="ending-title">
+    <div class="results-inner">
+      <p id="ending-type" class="ending-type"></p>
+      <h2 id="ending-title" class="ending-title"></h2>
+      <p id="ending-summary" class="ending-summary"></p>
+
+      <div class="results-grid">
+        <div class="panel">
+          <h3>Your score</h3>
+          <p class="big-score"><span id="score-total">0</span><small> points</small></p>
+          <p id="score-rank" class="rank"></p>
+          <div id="score-bars" class="bars"></div>
+        </div>
+        <div class="panel">
+          <h3>Investigation</h3>
+          <p class="stat"><span id="clues-found">0</span> of <span id="clues-total">0</span> clues found</p>
+          <p class="stat"><span id="endings-found">0</span> of <span id="endings-total">0</span> endings discovered</p>
+          <p id="secret-hint" class="hint"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Your journey</h3>
+        <ol id="journey" class="journey"></ol>
+      </div>
+
+      <div class="panel reflection">
+        <h3>How can technology change the way people experience stories?</h3>
+        <p id="reflection"></p>
+      </div>
+
+      <div class="results-buttons">
+        <button id="btn-again" class="btn btn-gold">Play again</button>
+        <button id="btn-title" class="btn btn-ghost">Back to the title</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== DIALOGS ===== -->
+  <dialog id="journal" class="dialog" aria-labelledby="journal-title">
+    <div class="dialog-head">
+      <h2 id="journal-title">Clue journal</h2>
+      <button class="close" data-close="journal" aria-label="Close journal">Close</button>
+    </div>
+    <p id="journal-summary" class="dialog-sub"></p>
+    <div id="journal-list" class="clue-grid"></div>
+  </dialog>
+
+  <dialog id="chapters" class="dialog" aria-labelledby="chapters-title">
+    <div class="dialog-head">
+      <h2 id="chapters-title">Chapters</h2>
+      <button class="close" data-close="chapters" aria-label="Close chapters">Close</button>
+    </div>
+    <p class="dialog-sub">Replay any chapter you have reached. The story returns to how it was when that chapter began.</p>
+    <ol id="chapter-list" class="chapter-list"></ol>
+  </dialog>
+
+  <dialog id="confirm" class="dialog small" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Restart the story?</h2>
+    <p class="dialog-sub">Your choices, clues, score and saved game will be deleted.</p>
+    <div class="dialog-buttons">
+      <button id="confirm-yes" class="btn btn-gold">Yes, restart</button>
+      <button class="btn btn-ghost" data-close="confirm">Cancel</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
